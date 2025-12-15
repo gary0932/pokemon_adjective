@@ -1,0 +1,453 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjective Explorer Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+            color: #334155;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Nunito', sans-serif;
+        }
+        .container {
+            max-width: 1000px;
+        }
+        
+        /* Card Styles */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Adjective Cards */
+        .adjective-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .adjective-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .basic-pill {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+        
+        .challenge-pill {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* Go Button Animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .btn-pulse::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: inherit;
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse-ring 2s infinite;
+        }
+        
+        /* Sentence Highlights */
+        .highlight-adj {
+            color: #d946ef; /* Fuchsia-500 */
+            font-weight: 800;
+            background: #fae8ff;
+            padding: 0 4px;
+            border-radius: 4px;
+            border-bottom: 2px solid #f0abfc;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="container mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10 pt-4">
+            <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 mb-3 drop-shadow-sm">
+                Adjective Explorer
+            </h1>
+            <p class="text-xl text-slate-500 font-medium">Discover magic words to describe your characters!</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Column: Upload & Control -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="glass-panel bg-white p-6 rounded-3xl shadow-xl border border-slate-100 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-400 to-purple-400"></div>
+                    
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">1</span>
+                        Upload Character
+                    </h2>
+                    
+                    <!-- Upload Zone -->
+                    <label for="image-upload" id="upload-label" class="group flex flex-col items-center justify-center p-8 border-3 border-dashed border-indigo-200 rounded-2xl cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 transition-all duration-300">
+                        <div class="bg-indigo-100 p-4 rounded-full mb-3 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        </div>
+                        <p class="text-slate-600 font-medium group-hover:text-indigo-700">Click to upload image</p>
+                        <p class="text-xs text-slate-400 mt-1">Supports PNG, JPG</p>
+                        <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    </label>
+
+                    <!-- Preview Area -->
+                    <div id="preview-container" class="hidden mt-6 flex flex-col items-center animate-fade-in">
+                        <div class="relative w-full aspect-square bg-slate-50 rounded-2xl overflow-hidden border-4 border-white shadow-inner mb-6">
+                            <img id="image-preview" class="w-full h-full object-contain p-4" src="" alt="Character Preview">
+                        </div>
+                        
+                        <button onclick="generateContent()" id="generate-button" class="relative w-20 h-20 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white font-heading font-black text-2xl rounded-full shadow-lg hover:shadow-emerald-300/50 hover:scale-105 transition-all flex items-center justify-center btn-pulse disabled:opacity-50 disabled:cursor-not-allowed">
+                            GO!
+                        </button>
+                    </div>
+                </div>
+
+                 <!-- Instructional Legend (Only visible when results are shown) -->
+                 <div id="legend-panel" class="hidden bg-white/80 p-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 rounded-full bg-sky-500 mr-2"></span>
+                            <span class="text-slate-600"><strong>Level 1:</strong> Ages 5+</span>
+                        </div>
+                        <div class="h-4 w-px bg-slate-300"></div>
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 mr-2"></span>
+                            <span class="text-slate-600"><strong>Level 2:</strong> Ages 7+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="lg:col-span-7">
+                <!-- Empty State -->
+                <div id="initial-state" class="h-full flex flex-col items-center justify-center p-12 text-center text-slate-400 bg-white/50 rounded-3xl border-2 border-dashed border-slate-200">
+                    <svg class="w-16 h-16 mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    <p class="text-lg">Upload a character to start the magic!</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loading-spinner" class="hidden h-full flex flex-col items-center justify-center p-12">
+                    <div class="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+                    <p class="text-indigo-600 font-bold animate-pulse">Discovering magical words...</p>
+                </div>
+
+                <!-- Content Area -->
+                <div id="results-area" class="hidden space-y-8">
+                    
+                    <!-- 1. Adjectives Section -->
+                    <div id="adjectives-section">
+                        <!-- Content injected by JS -->
+                    </div>
+
+                    <!-- 2. Sentences Section (New) -->
+                    <div id="sentences-section" class="bg-white p-6 rounded-3xl shadow-xl border border-purple-100 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-fuchsia-400 to-pink-400"></div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                            <span class="bg-fuchsia-100 text-fuchsia-600 w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">3</span>
+                            Story Time!
+                        </h3>
+                        <div id="sentences-list" class="space-y-4">
+                            <!-- Sentences injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-center pt-4">
+                        <button onclick="copyLessonPlan()" id="copy-button" class="flex items-center px-8 py-4 bg-slate-800 text-white font-bold rounded-2xl shadow-lg hover:bg-slate-700 hover:-translate-y-1 transition-all">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            Copy Lesson Plan
+                        </button>
+                        <span id="copy-message" class="ml-4 text-emerald-600 font-bold hidden self-center bg-emerald-100 px-3 py-1 rounded-lg">Copied!</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- Configuration ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let uploadedImageBase64 = null;
+        let lastGeneratedResults = null; 
+        const apiKey = "AIzaSyCxVJ-ftpDQE52n5QUTqfxm7RZ6fsueTXU"; // REPLACE THIS IF RUNNING LOCALLY
+
+        // --- DOM Elements ---
+        const els = {
+            uploadLabel: document.getElementById('upload-label'),
+            previewContainer: document.getElementById('preview-container'),
+            imagePreview: document.getElementById('image-preview'),
+            generateButton: document.getElementById('generate-button'),
+            initialState: document.getElementById('initial-state'),
+            loadingSpinner: document.getElementById('loading-spinner'),
+            resultsArea: document.getElementById('results-area'),
+            adjectivesSection: document.getElementById('adjectives-section'),
+            sentencesList: document.getElementById('sentences-list'),
+            errorMessage: document.getElementById('error-message'), // Note: Needs to be added to HTML if meant to be used, but handled via alert/console for cleaner UI
+            copyButton: document.getElementById('copy-button'),
+            copyMessage: document.getElementById('copy-message'),
+            legendPanel: document.getElementById('legend-panel')
+        };
+
+        // --- Utils ---
+        const fileToBase64 = (file) => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        };
+
+        // --- Event Handlers ---
+        window.handleImageUpload = async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Reset UI
+            els.resultsArea.classList.add('hidden');
+            els.initialState.classList.remove('hidden');
+            els.legendPanel.classList.add('hidden');
+            
+            try {
+                els.imagePreview.src = URL.createObjectURL(file);
+                els.uploadLabel.classList.add('hidden'); // Hide upload box to show preview bigger
+                els.previewContainer.classList.remove('hidden');
+                
+                const base64String = await fileToBase64(file);
+                uploadedImageBase64 = base64String.split(',')[1];
+            } catch (error) {
+                console.error("Error processing file:", error);
+                alert("Could not process image.");
+            }
+        };
+
+        window.generateContent = async () => {
+            if (!uploadedImageBase64) return;
+
+            // UI Loading State
+            els.initialState.classList.add('hidden');
+            els.resultsArea.classList.add('hidden');
+            els.loadingSpinner.classList.remove('hidden');
+            els.generateButton.disabled = true;
+
+            const model = "gemini-2.5-flash-preview-09-2025";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+            // New Prompt including Sentence Generation
+            const systemPrompt = `
+                You are an AI assistant for kids aged 5-8. 
+                1. Analyze the character image.
+                2. Generate pairs of adjectives (Basic vs Challenge) categorized by Shape, Size, Texture, Personality/Mood. Avoid color adjectives.
+                3. Generate 5 simple, descriptive sentences about the character suitable for a 5-8 year old. 
+                4. **CRITICAL:** In the sentences, wrap every adjective used in double asterisks, e.g., "The **fluffy** bunny jumps."
+                5. Return JSON format.
+            `;
+
+            const userQuery = "Generate adjectives and 5 descriptive sentences for this character.";
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: userQuery },
+                        { inlineData: { mimeType: "image/jpeg", data: uploadedImageBase64 } }
+                    ]
+                }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "categories": {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        "type": { "type": "STRING" },
+                                        "adjectivePairs": {
+                                            "type": "ARRAY",
+                                            "items": {
+                                                type: "OBJECT",
+                                                properties: {
+                                                    "part": { "type": "STRING" },
+                                                    "basic": { "type": "STRING" },
+                                                    "basicDefinition": { "type": "STRING" },
+                                                    "challenge": { "type": "STRING" },
+                                                    "challengeDefinition": { "type": "STRING" }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "sentences": {
+                                type: "ARRAY",
+                                description: "5 sentences with adjectives wrapped in **",
+                                items: { type: "STRING" }
+                            }
+                        }
+                    }
+                }
+            };
+
+            try {
+                // Fetch logic with retries
+                let resultJson = null;
+                for (let i = 0; i < 3; i++) {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        resultJson = JSON.parse(text);
+                        break;
+                    }
+                    await new Promise(r => setTimeout(r, 1000 * (i+1)));
+                }
+
+                if (resultJson) {
+                    lastGeneratedResults = resultJson;
+                    renderResults(resultJson);
+                } else {
+                    throw new Error("No data returned");
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("Oops! Something went wrong. Please check your API key or try another image.");
+                els.initialState.classList.remove('hidden');
+            } finally {
+                els.loadingSpinner.classList.add('hidden');
+                els.generateButton.disabled = false;
+            }
+        };
+
+        // --- Rendering ---
+        function renderResults(data) {
+            els.resultsArea.classList.remove('hidden');
+            els.legendPanel.classList.remove('hidden');
+            
+            // 1. Render Adjectives
+            let adjHtml = '';
+            if (data.categories) {
+                data.categories.forEach(cat => {
+                    if (!cat.adjectivePairs?.length) return;
+                    
+                    adjHtml += `
+                        <div class="mb-8">
+                            <h3 class="text-xl font-bold text-slate-700 mb-4 flex items-center">
+                                <span class="bg-indigo-50 text-indigo-600 p-2 rounded-lg mr-2">🏷️</span>
+                                ${cat.type}
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    `;
+
+                    cat.adjectivePairs.forEach(pair => {
+                        adjHtml += `
+                            <div class="adjective-card bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                                    Describing: <span class="text-indigo-600">${pair.part}</span>
+                                </p>
+                                <div class="flex gap-3">
+                                    <div class="flex-1 basic-pill p-3 rounded-xl">
+                                        <p class="text-lg font-extrabold leading-tight">${pair.basic}</p>
+                                        <p class="text-xs opacity-80 mt-1 leading-snug">${pair.basicDefinition}</p>
+                                    </div>
+                                    <div class="flex-1 challenge-pill p-3 rounded-xl">
+                                        <p class="text-lg font-extrabold leading-tight">${pair.challenge}</p>
+                                        <p class="text-xs opacity-80 mt-1 leading-snug">${pair.challengeDefinition}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    adjHtml += `</div></div>`;
+                });
+            }
+            els.adjectivesSection.innerHTML = adjHtml;
+
+            // 2. Render Sentences
+            let sentHtml = '';
+            if (data.sentences) {
+                data.sentences.forEach((sentence, index) => {
+                    // Replace **word** with highlighted span
+                    const formattedSentence = sentence.replace(/\*\*(.*?)\*\*/g, '<span class="highlight-adj">$1</span>');
+                    
+                    sentHtml += `
+                        <div class="flex items-start p-4 bg-purple-50/50 rounded-xl border border-purple-100 hover:bg-purple-50 transition-colors">
+                            <span class="bg-white text-fuchsia-500 font-bold w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm text-sm border border-fuchsia-100 mr-4">${index + 1}</span>
+                            <p class="text-lg text-slate-700 leading-relaxed pt-0.5 font-medium">${formattedSentence}</p>
+                        </div>
+                    `;
+                });
+            }
+            els.sentencesList.innerHTML = sentHtml;
+        }
+
+        // --- Copy Function ---
+        window.copyLessonPlan = () => {
+            if (!lastGeneratedResults) return;
+
+            let md = `# 📝 Character Description Lesson Plan\n\n`;
+            
+            // Adjectives Table
+            md += `## 1. Adjectives\n\n`;
+            if (lastGeneratedResults.categories) {
+                lastGeneratedResults.categories.forEach(cat => {
+                    if (!cat.adjectivePairs?.length) return;
+                    md += `### ${cat.type}\n`;
+                    md += `| Part | Level 1 (Basic) | Meaning | Level 2 (Challenge) | Meaning |\n|---|---|---|---|---|\n`;
+                    cat.adjectivePairs.forEach(p => {
+                        md += `| ${p.part} | ${p.basic} | ${p.basicDefinition} | ${p.challenge} | ${p.challengeDefinition} |\n`;
+                    });
+                    md += `\n`;
+                });
+            }
+
+            // Sentences List
+            md += `## 2. Descriptive Sentences\n\n`;
+            if (lastGeneratedResults.sentences) {
+                lastGeneratedResults.sentences.forEach(s => {
+                    // Remove markdown bolding for clean plain text copy, or keep it depending on preference. 
+                    // Let's keep asterisks for Google Docs bolding.
+                    md += `- ${s}\n`; 
+                });
+            }
+
+            const ta = document.createElement('textarea');
+            ta.value = md;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+
+            els.copyMessage.classList.remove('hidden');
+            setTimeout(() => els.copyMessage.classList.add('hidden'), 2000);
+        };
+    </script>
+</body>
+</html>
